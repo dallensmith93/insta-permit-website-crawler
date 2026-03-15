@@ -1,0 +1,12 @@
+.claude/
+.pytest_cache/
+.tmp/
+.venv/
+.virtualenv-app-data/
+__pycache__/
+*.pyc
+
+.env
+.env.*
+
+data/

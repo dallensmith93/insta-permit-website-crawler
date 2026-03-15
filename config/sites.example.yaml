@@ -1,0 +1,87 @@
+default_headers:
+  Accept: application/json, text/html;q=0.9
+
+sites:
+  - slug: sample-city
+    display_name: Sample City Permit Portal
+    adapter: api_listing
+    auth_mode: none
+    headers:
+      Accept-Language: en-US
+    retry_policy:
+      attempts: 3
+      backoff_seconds: 1.0
+    credentials:
+      username_env: SAMPLE_CITY_USERNAME
+      password_env: SAMPLE_CITY_PASSWORD
+      api_token_env: SAMPLE_CITY_API_TOKEN
+    api:
+      base_url: https://api.example.com
+      listing_path: /permits
+      headers:
+        X-Client: insta-permit
+    scrape:
+      listing_url: https://example.com/permits
+      selectors:
+        card: article
+        title: h2
+        status: .status
+      pagination:
+        strategy: none
+        max_pages: 1
+    browser:
+      start_url: https://example.com/permits
+      steps:
+        - action: goto
+          value: https://example.com/permits
+        - action: wait_for_selector
+          value: article
+    normalization:
+      status_map:
+        Open: open
+        Closed: closed
+      field_map:
+        jurisdiction: jurisdiction
+      defaults:
+        jurisdiction: Sample City
+  - slug: sample-browser-city
+    display_name: Sample Browser Permit Portal
+    adapter: browser_listing
+    auth_mode: none
+    headers:
+      Accept-Language: en-US
+    retry_policy:
+      attempts: 3
+      backoff_seconds: 1.0
+    credentials:
+      username_env: SAMPLE_BROWSER_USERNAME
+      password_env: SAMPLE_BROWSER_PASSWORD
+    scrape:
+      listing_url: https://example.com/browser-permits
+      selectors:
+        card: article
+        title: h2
+        status: .status
+      pagination:
+        strategy: none
+        max_pages: 1
+    browser:
+      start_url: https://example.com/browser-permits
+      storage_state_path: .playwright/state/sample-browser-city.json
+      capture_failure_screenshot: true
+      default_timeout_ms: 5000
+      steps:
+        - action: wait_for_load_state
+          state: load
+        - action: wait_for_selector
+          value: article
+        - action: assert_text
+          selector: body
+          text: Example Domain
+    normalization:
+      status_map:
+        Open: open
+      field_map:
+        jurisdiction: jurisdiction
+      defaults:
+        jurisdiction: Sample Browser City

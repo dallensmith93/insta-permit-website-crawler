@@ -1,0 +1,2 @@
+[console_scripts]
+permit-bot = insta_permit_crawler.cli:app
